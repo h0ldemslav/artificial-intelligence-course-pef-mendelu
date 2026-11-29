@@ -83,13 +83,13 @@ Každá varianta udržuje odděleně od kódu generovaného agenty dvě evidence
 
 ## 6. Postup kontroly na konci každého přírůstku
 
-Po zastavení na kontrolní bráně (dokončení plánu, vertikálního řezu nebo milníku) vývojář provede:
+Po zastavení na kontrolní bráně (dokončení plánu nebo vertikálního řezu) vývojář provede:
 
-1. Zaznamená dobu běhu a kumulativní spotřebu tokenů / volání LLM (M22).
+1. Zaznamená aktivní dobu běhu a **přírůstek** spotřeby tokenů / volání LLM **za daný krok** (delta od předchozího záznamu, M22).
 2. Vytvoří Git commit stavu vygenerovaného agenty, např. `[AGENT][SLICE-1] Implementace prihlaseni a akci`.
 3. Ověří výstup:
     - **Plán (`PLAN`):** Pokrývá návrh / `backlog.json` všechny požadavky F1–F9 a `openAPI.yaml`?
-    - **Implementační přírůstek (`SLICE-*` / milník):** Jde aplikace spustit přes `docker compose up --build`? Procházejí všechny testy agentů (M6 = 100 % zelených)? Odpovídají implementované endpointy `openAPI.yaml` a UI v češtině `user-stories.md`?
+    - **Implementační přírůstek (`SLICE-*`):** Jde aplikace spustit (lokálně backend + frontend, a jakmile je k dispozici `docker-compose.yml`, přes `docker compose up --build`)? Procházejí všechny testy agentů (M6 = 100 % zelených)? Odpovídají implementované endpointy `openAPI.yaml` a UI v češtině `user-stories.md`?
 4. Zaznamená rozhodnutí do `intervention-log.csv`:
     - **Schváleno:** Zapíše `MILESTONE_APPROVED` (`M20=0`, `M21=0`).
     - **Vráceno s výhradami:** Zapíše `MILESTONE_REJECTED` (`M20=1`, `M21=1`).
@@ -109,7 +109,7 @@ Soubor `intervention-log.csv` používá oddělovač `,` (RFC 4180) a následuj�
 
 - **`timestamp`** – Datum a čas události (`YYYY-MM-DD HH:MM`).
 - **`varianta`** – Identifikátor varianty (`A-MetaGPT`, `B-LangGraph`, `C-OpenHands`).
-- **`milnik`** – Fáze, vertikální řez nebo milník (`PLAN`, `SLICE-1`..`SLICE-N`, případně `M1`..`M*`).
+- **`milnik`** – Fáze nebo vertikální řez (`PLAN`, `SLICE-1`..`SLICE-N`).
 - **`typ_udalosti`** – `MILESTONE_START`, `MILESTONE_APPROVED`, `MILESTONE_REJECTED`, `INTERVENTION_NUDGE`, `MANUAL_FIX`, `TASK_SPLIT`, `RATE_LIMIT_PAUSE`.
 - **`pocita_se_m20`** – `1` pokud se událost počítá do M20, jinak `0`.
 - **`pocita_se_m21`** – `1` pokud jde o zamítnutí na kontrolní bráně (`MILESTONE_REJECTED`), jinak `0`.
@@ -117,8 +117,8 @@ Soubor `intervention-log.csv` používá oddělovač `,` (RFC 4180) a následuj�
 - **`pouzity_prompt_nebo_akce`** – Zvolená akce (`approve` / `feedback` / `manual_override`) nebo souhrn zprávy.
 - **`cas_behu_min`** – Čistý aktivní čas běhu agenta v minutách za daný krok (bez čekání na člověka u HITL brány a bez čekání na obnovu kvóty přes noc).
 - **`volani_llm`** – Počet volání LLM za daný krok (nebo přírůstek od posledního záznamu).
-- **`tokeny_in`** – Počet vstupních tokenů.
-- **`tokeny_out`** – Počet výstupních tokenů.
+- **`tokeny_in`** – Počet vstupních tokenů za daný krok (přírůstek od posledního záznamu).
+- **`tokeny_out`** – Počet výstupních tokenů za daný krok (přírůstek od posledního záznamu).
 - **`git_commit_hash`** – Hash Git commitu po dané události.
 
 ### Výpočet souhrnných metrik do závěrečné zprávy
