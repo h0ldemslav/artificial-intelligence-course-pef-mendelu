@@ -6,30 +6,32 @@ Aby bylo možné výsledky všech tří variant objektivně porovnat, musí kaž
 
 1. **Identické vstupní podklady:** Všechny tři systémy vycházejí ze stejné sady specifikací: `user-stories.md` (odvozené uživatelské příběhy a akceptační kritéria pro F1–F9 bez důvěrného zadání Junáka), `openAPI.yaml` (závazný kontrakt REST API) a `initial-prompt.md` (jednotné zadání tech stacku, testovacích kotev a NFR). Po zahájení experimentu se tyto podklady nemění.
 2. **Jednotná politika jazykových modelů (free-tier Gemini API):** Modely se konfigurují přes Google AI Studio API se stejnou teplotou (`temperature=0.2`):
-    - **Plánování / uvažování / QA kontrola:** `gemini-3.8-flash` (pokud by při startu narážel na příliš přísné free-tier limity, přechází se jednotně na `gemini-3.5-flash-lite` a změna se zaprotokoluje).
+    - **Plánování / uvažování / QA kontrola:** `gemini-3.8-flash` (pokud by při startu narážel na příliš přísné free-tier limity, např. 20 RPD, nebo nástroj neumožňoval přepínání modelů po rolích jako OpenHands bez `switch_llm`, přechází se na `gemini-3.5-flash-lite` a změna se zaprotokoluje).
     - **Generování kódu (worker / implementace):** `gemini-3.5-flash-lite`.
-    - Pro zamezení burstům RPM se používá rate-limiting a exponenciální backoff při `429 RESOURCE_EXHAUSTED`.
+    - Pro zamezení burstům RPM se používá rate-limiting (`~5–12 RPM` dle modelu) a exponenciální backoff při `429 RESOURCE_EXHAUSTED`.
 3. **Přesný rozsah implementace:** Všechny tři varianty implementují 100 % příběhů s prioritou **Must** (22 příběhů) a **Should** (7 příběhů) dle `user-stories.md`, což odpovídá všem endpointům v `openAPI.yaml`. Volitelné příběhy **Could** (`US-X.1`, `US-X.2`) se neimplementují.
 4. **Povinný tech stack a technické kotvy pro automatické testy:**
     - **Backend:** Python 3.11+ (FastAPI, SQLAlchemy/SQLModel, Pydantic v2) vystavený na `http://localhost:8080/api/v1`.
     - **Frontend:** React 18+ (Vite, TypeScript, TailwindCSS) s uživatelským rozhraním v češtině (NFR-7).
     - **Databáze:** PostgreSQL 16+ (atomická transakční kontrola kapacity při souběžné zátěži v `US-F7.4`, metriky M11–M14).
     - **Spuštění a testovací endpointy:** Celý systém musí jít spustit jedním příkazem (`docker compose up --build` dle NFR-8). Při `APP_ENV=test` musí být dostupné všechny endpointy ze sekce `test-support` (`/health`, `/test/reset`, `/test/login-as`, `/test/bulk-users`) včetně fixního UUID výchozí akce `11111111-1111-4111-8111-111111111111`.
-5. **Čistý repozitář:** Každá varianta běží ve svém izolovaném repozitáři se stejnou výchozí strukturou (`/backend`, `/frontend`, `/docs`, `.github/workflows/ci.yml`).
+5. **Čistý a srovnatelný repozitář:** Každá varianta běží ve svém izolovaném repozitáři se **stejnou výchozí kostrou** (`/backend` se základním `/health` a `pytest`, `/frontend` s Vite+React+Tailwind+TS, `/docs`, `/specs`, případně základní `.github/workflows/ci.yml` jen pro `pytest`/`tsc` — **nikdy** sem nedávejte skryté akceptační testy). Soubor `intervention-log.csv` držte **mimo `specs/` a mimo workspace agenta** (např. na hostiteli v centrálním repu), aby jej agenti nemohli číst ani přepsat.
 6. **Aktivní měření spotřeby (M22):** Před prvním dotazem na LLM musí být zapnuté logování počtu volání modelu, vstupních a výstupních tokenů a času běhu.
 
-## 2. Společná struktura přírůstků a kontrolních bodů (Milníky / Vertikální řezy)
+## 2. Společná struktura přírůstků a kontrolních bodů (Vertikální řezy)
 
-Hypotéza H5 v project-proposalu stanovuje hranici **nejvýše 5 lidských zásahů na milník / kontrolovaný přírůstek** (metrika M20). Každá varianta postupuje po logicky oddělených kontrolovaných krocích zakončených lidskou revizí (HITL bránou), které dohromady pokrývají celé MVP (F1–F9):
+Hypotéza H5 v project-proposalu stanovuje hranici **nejvýše 5 lidských zásahů na milník / kontrolovaný přírůstek** (metrika M20). **Nepoužíváme vodopádový ani horizontální postup** (žádné statické prompty „nejdřív celý backend, pak frontend, pak testy“ ani předem definované úkoly typu M3.1/M3.2). Každá varianta postupuje **vertikálně po funkcích**:
 
-- **Fáze plánování (`PLAN`):** Dekompozice `user-stories.md` a `openAPI.yaml` do architektury / backlogu funkčních celků a schválení plánu člověkem před zahájením implementace.
-- **Implementační přírůstky (`SLICE-1` .. `SLICE-N` nebo ekvivalentní milníky):** Každý přírůstek tvoří end-to-end celek (backend + frontend + automatizované testy) pokrývající část funkcí F1–F9:
-    - přihlášení přes mock skautIS a ochrana relace (F1), správa akcí (US-F8.1) a testovací podpora,
-    - registrace jednotlivce, validace a unikátní identifikační kód (F2, F3),
-    - skupiny, pravidlo pro nezletilé a matice RBAC oprávnění (F4, F5, F6),
-    - programy se souběžností, administrace, CSV export a auditní log (F7, US-F8.2–F8.4, F9).
+- **Fáze plánování (`PLAN`):** Samotný plánovač / agent přečte `user-stories.md`, `openAPI.yaml` a `initial-prompt.md`, rozbije je do vlastního backlogu **N vertikálních funkčních řezů** (`SLICE-1`..`SLICE-N`, libovolný vhodný počet dle složitosti, typicky 3–8) a předloží plán ke schválení člověkem.
+- **Implementační přírůstky (`SLICE-1` .. `SLICE-N`):** Každý řez musí být **vertikální end-to-end celek** (backend + DB + frontend v češtině + automatizované testy pro jednu ucelenou funkci, např. _přihlášení a správa akce_, _registrace jednotlivce s kódem_, _skupiny a pravidlo nezletilých_, _RBAC_, _programy se souběžností_, _export a audit_). Počet řezů vychází ze schváleného `PLAN`, není pevně předepsán.
 
-Díky tomu lze porovnávat jak varianty pracující v pevných milnících (Varianta A / C), tak hierarchickou orchestraci po vertikálních řezech (Varianta B).
+**Jak postupovat u každé varianty:**
+
+- **Varianta A (MetaGPT):** Nejdříve fáze `PLAN` (architektura + rozpad do vertikálních funkčních řezů). Po schválení spouštějte implementaci iterativně po jednotlivých vertikálních funkcích ze schváleného backlogu (každý běh = API + UI + testy dané funkce), nikoli horizontálně po vrstvách.
+- **Varianta B (LangGraph):** `team_lead_plan` sám vygeneruje vertikální řezy do `backlog.json` a orchestrátor je jeden po druhém odbavuje (`worker → testy → QA → HITL`); člověk jen schvaluje nebo vrací výstupy na HITL branách.
+- **Varianta C (OpenHands):** Na startu agent přečte `specs/` a na základě toho navrhne vlastní backlog vertikálních řezů (`PLAN`). Po schválení se zadá vždy odkaz na další funkční řez ze schváleného plánu („implementuj další vertikální funkci X včetně backendu, UI a testů“) a single agent se nechá pracovat autonomně až ke kontrole na bráně.
+
+_(Pro H5 se hodnotí `pocita_se_m20 ≤ 5` pro každý schvalovaný `PLAN` a každý `SLICE-i` bez ohledu na výsledný počet řezů `N`.)_
 
 ## 3. Specifika ovládání: MAS (Varianty A, B) vs. Single Agent (Varianta C)
 
@@ -51,7 +53,7 @@ Aby se ze žádné varianty nestalo interaktivní párové programování s člo
 
 - **`MILESTONE_START`:** Zahájení fáze plánování nebo implementačního přírůstku (`PLAN`, `SLICE-1`..`SLICE-N` / milník).
 - **`MILESTONE_APPROVED`:** Člověk ověří výstup v prohlížeči/testech a na kontrolní bráně jej schválí (`approve` v HITL bráně).
-- **`RATE_LIMIT_PAUSE`:** Pád nebo pozastavení běhu čistě kvůli limitu Gemini API (`429 RESOURCE_EXHAUSTED` / denní RPD kvóta) nebo síťové chybě. Po obnovení kvóty se běh obnoví z checkpointu beze změny zadání. Zapíše se jen ztracený čas, nikoli zásah (M20 +0).
+- **`RATE_LIMIT_PAUSE`:** Pád nebo pozastavení běhu čistě kvůli limitu Gemini API (`429 RESOURCE_EXHAUSTED` / denní RPD kvóta) nebo síťové chybě. Po obnovení kvóty se běh obnoví z checkpointu beze změny zadání. Nejde o lidský zásah (`M20 +0`); čekací dobu mimo aktivní běh agenta (např. přes noc do resetu RPD) **nezapočítávejte do aktivního `cas_behu_min`** — na řádku `RATE_LIMIT_PAUSE` uveďte `cas_behu_min = 0` (příp. jen aktivní čas do pádu) a délku pauzy napište do `popis_udalosti`.
 
 ### B. Započítávaný lidský zásah (M20 +1, cíl ≤ 5 na přírůstek/milník dle H5)
 
@@ -76,7 +78,7 @@ Každá varianta udržuje odděleně od kódu generovaného agenty dvě evidence
 1. **Deník událostí a zásahů (`intervention-log.csv`):** Záznam se doplňuje po každém dokončeném kroku / HITL bráně / pauze na kvótu. Po dokončení MVP se soubory ze všech tří variant uloží do centrálního repozitáře do `evaluation/logs/`.
 2. **Surové logy spotřeby (`evaluation/runs/` v centrálním repozitáři):**
     - **Varianta A (MetaGPT):** Logy z `workspace/logs/` / `CostManager` (`Total tokens`, `Prompt tokens`, `Completion tokens`).
-    - **Varianta B (LangGraph):** Orchestrátor průběžně sčítá `total_llm_calls`, `total_input_tokens`, `total_output_tokens` a dobu běhu ze všech volání LLM (včetně retry a opravných cyklů) a ukládá souhrn po každé HITL bráně do `orchestrator/runs/<thread_id>_metrics.json`.
+    - **Varianta B (LangGraph):** Orchestrátor průběžně sčítá `total_llm_calls`, `total_input_tokens`, `total_output_tokens` a **čistý aktivní čas běhu** (`active_seconds` / `duration_minutes`, bez započítání čekání na HITL bráně nebo přes noc při pauze na kvótu) ze všech spuštění grafu a ukládá souhrn do `orchestrator/runs/<thread_id>_metrics.json`.
     - **Varianta C (OpenHands):** Export trajektorie z UI nebo `.openhands-state/sessions/` (`metrics` / `token_usage`).
 
 ## 6. Postup kontroly na konci každého přírůstku
@@ -113,7 +115,7 @@ Soubor `intervention-log.csv` používá oddělovač `,` (RFC 4180) a následuj�
 - **`pocita_se_m21`** – `1` pokud jde o zamítnutí na kontrolní bráně (`MILESTONE_REJECTED`), jinak `0`.
 - **`popis_udalosti`** – Stručný věcný popis situace.
 - **`pouzity_prompt_nebo_akce`** – Zvolená akce (`approve` / `feedback` / `manual_override`) nebo souhrn zprávy.
-- **`cas_behu_min`** – Trvání běhu v minutách.
+- **`cas_behu_min`** – Čistý aktivní čas běhu agenta v minutách za daný krok (bez čekání na člověka u HITL brány a bez čekání na obnovu kvóty přes noc).
 - **`volani_llm`** – Počet volání LLM za daný krok (nebo přírůstek od posledního záznamu).
 - **`tokeny_in`** – Počet vstupních tokenů.
 - **`tokeny_out`** – Počet výstupních tokenů.
@@ -123,4 +125,4 @@ Soubor `intervention-log.csv` používá oddělovač `,` (RFC 4180) a následuj�
 
 - **M20 (Počet lidských zásahů):** Součet `pocita_se_m20` pro jednotlivé kontrolované přírůstky/milníky (ověření hypotézy H5: ≤ 5) i celkem za variantu (ověření H7).
 - **M21 (Míra přepracování):** Poměr počtu `MILESTONE_REJECTED` (součet `pocita_se_m21`) k celkovému počtu odevzdaných kontrolních bran (`MILESTONE_APPROVED` + `MILESTONE_REJECTED`).
-- **M22 (Spotřeba zdrojů):** Součet `cas_behu_min`, `volani_llm`, `tokeny_in` a `tokeny_out` přes všechny řádky varianty, doplněný o počet událostí `RATE_LIMIT_PAUSE`.
+- **M22 (Spotřeba zdrojů):** Součet aktivního `cas_behu_min`, `volani_llm`, `tokeny_in` a `tokeny_out` přes všechny řádky varianty, doplněný o počet událostí `RATE_LIMIT_PAUSE`.
