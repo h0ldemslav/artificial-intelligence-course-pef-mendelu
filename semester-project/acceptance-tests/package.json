@@ -1,0 +1,24 @@
+{
+  "name": "junak-mvp-acceptance-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Skryté akceptační testy (M1) pro MVP registračního systému – společné pro varianty A, B, C",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test --grep-invert @perf",
+    "test:all": "playwright test",
+    "test:perf": "playwright test --grep @perf",
+    "test:contract": "playwright test tests/contract.spec.ts",
+    "report:m1": "node scripts/m1-report.mjs results/results.json",
+    "catalog": "node scripts/catalog.mjs > katalog-testu.md",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@types/node": "22.10.2",
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "typescript": "5.7.2",
+    "yaml": "2.6.1"
+  }
+}
