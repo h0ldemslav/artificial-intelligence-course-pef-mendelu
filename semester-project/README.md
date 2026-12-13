@@ -5,6 +5,22 @@
 - **Datum závěrečné evaluace:** 13. 12. 2026
 - **Hodnocené zmrazené commity:** Varianta A (`mvp-metagpt`) `d9ab1d1` · Varianta B (`mvp-langgraph`) `f1c9658` · Varianta C (`mvp-openhands`) `839fc64`
 
+## Obsah
+
+- [1. Shrnutí](#1-shrnutí)
+- [2. Metodika a průběh experimentu](#2-metodika-a-průběh-experimentu)
+  - [2.1 Princip vertikálních řezů a skrytých akceptačních testů](#21-princip-vertikálních-řezů-a-skrytých-akceptačních-testů)
+  - [2.2 Reálné odchylky během experimentu](#22-reálné-odchylky-během-experimentu)
+- [3. Srovnávací tabulka všech metrik](#3-srovnávací-tabulka-všech-metrik-a-vs-b-vs-c)
+  - [3.1 Souhrnné statické a runtime metriky](#31-souhrnné-statické-a-runtime-metriky)
+  - [3.2 Rozpad lidských zásahů](#32-rozpad-lidských-zásahů-m20-podle-milníků)
+- [4. Vyhodnocení hypotéz H1–H7](#4-vyhodnocení-hypotéz-h1h7)
+- [5. Odpovědi na výzkumné otázky](#5-odpovědi-na-výzkumné-otázky-vo1vo4)
+- [6. Kvalitativní rozbor](#6-kvalitativní-rozbor-srovnání-mas-vs-single-agent-selhání-a-bolestivá-místa)
+- [7. Omezení studie](#7-omezení-studie-a-nevyhodnocené-metriky)
+- [8. Doporučení pro Junák](#8-doporučení-pro-junák--český-skaut-a-další-vývoj)
+- [9. Odevzdané výstupy a odkazy](#9-odevzdané-výstupy-a-odkazy)
+
 ---
 
 ## 1. Shrnutí
