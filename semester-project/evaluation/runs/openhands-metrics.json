@@ -1,4 +1,14 @@
 {
+  "variant": "C-OpenHands",
+  "active_seconds": 97452.62,
+  "duration_seconds": 97452.62,
+  "duration_minutes": 1624.21,
+  "total_llm_calls": 1512,
+  "total_input_tokens": 181364082,
+  "total_output_tokens": 708506,
+  "human_intervention_score": 23,
+  "slices_done": 6,
+  "slices_total": 6,
   "phase_scope": "Sharp PLAN and SLICE-1..6 only; preparation excluded",
   "phases": {
     "PLAN": {
