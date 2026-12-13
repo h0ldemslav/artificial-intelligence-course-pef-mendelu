@@ -1,0 +1,27 @@
+{
+  "thread_id": "mvp-project",
+  "timestamp": "2026-12-13T13:10:39.577491",
+  "active_seconds": 36505.41,
+  "duration_seconds": 36505.41,
+  "duration_minutes": 608.42,
+  "wall_clock_minutes": 11761.25,
+  "total_llm_calls": 2810,
+  "total_input_tokens": 98939555,
+  "total_output_tokens": 1370015,
+  "step_delta": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "duration_minutes": 0.0
+  },
+  "last_gate_baseline": {
+    "total_llm_calls": 2810,
+    "total_input_tokens": 98939555,
+    "total_output_tokens": 1370015,
+    "duration_minutes": 608.42
+  },
+  "human_intervention_score": 6,
+  "slices_done": 5,
+  "slices_total": 5,
+  "current_slice_id": null
+}
