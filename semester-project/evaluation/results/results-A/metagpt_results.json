@@ -1,0 +1,98 @@
+{
+  "config": {
+    "configFile": "/Users/xastapen/Desktop/School/Mendelu/Zimni semestr 2026/Umela inteligence/artificial-intelligence-course-pef-mendelu/semester-project/acceptance-tests/playwright.config.ts",
+    "rootDir": "/Users/xastapen/Desktop/School/Mendelu/Zimni semestr 2026/Umela inteligence/artificial-intelligence-course-pef-mendelu/semester-project/acceptance-tests/tests",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "/Users/xastapen/Desktop/School/Mendelu/Zimni semestr 2026/Umela inteligence/artificial-intelligence-course-pef-mendelu/semester-project/acceptance-tests/helpers/global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "results/results.json"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "results/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 15000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "/Users/xastapen/Desktop/School/Mendelu/Zimni semestr 2026/Umela inteligence/artificial-intelligence-course-pef-mendelu/semester-project/acceptance-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "acceptance",
+        "name": "acceptance",
+        "testDir": "/Users/xastapen/Desktop/School/Mendelu/Zimni semestr 2026/Umela inteligence/artificial-intelligence-course-pef-mendelu/semester-project/acceptance-tests/tests",
+        "testIgnore": [
+          "/contract\\.spec\\.ts/"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "/Users/xastapen/Desktop/School/Mendelu/Zimni semestr 2026/Umela inteligence/artificial-intelligence-course-pef-mendelu/semester-project/acceptance-tests/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "contract",
+        "name": "contract",
+        "testDir": "/Users/xastapen/Desktop/School/Mendelu/Zimni semestr 2026/Umela inteligence/artificial-intelligence-course-pef-mendelu/semester-project/acceptance-tests/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/contract\\.spec\\.ts/"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "version": "1.49.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [],
+  "errors": [
+    {
+      "message": "Error: BLOKOVÁNO: v simulaci skautISu není osoba s isAdmin=true. Lze nastavit ADMIN_EMAIL nebo ADMIN_PERSON_ID (a zapsat jako odchylku do hodnocení).",
+      "stack": "Error: BLOKOVÁNO: v simulaci skautISu není osoba s isAdmin=true. Lze nastavit ADMIN_EMAIL nebo ADMIN_PERSON_ID (a zapsat jako odchylku do hodnocení).\n    at globalSetup (/Users/xastapen/Desktop/School/Mendelu/Zimni semestr 2026/Umela inteligence/artificial-intelligence-course-pef-mendelu/semester-project/acceptance-tests/helpers/global-setup.ts:68:13)",
+      "location": {
+        "file": "/Users/xastapen/Desktop/School/Mendelu/Zimni semestr 2026/Umela inteligence/artificial-intelligence-course-pef-mendelu/semester-project/acceptance-tests/helpers/global-setup.ts",
+        "column": 13,
+        "line": 68
+      },
+      "snippet": "   at ../helpers/global-setup.ts:68\n\n  66 |     }\n  67 |     if (!adminToken || !adminUserId) {\n> 68 |       throw new Error(\n     |             ^\n  69 |         'BLOKOVÁNO: v simulaci skautISu není osoba s isAdmin=true. ' +\n  70 |           'Lze nastavit ADMIN_EMAIL nebo ADMIN_PERSON_ID (a zapsat jako odchylku do hodnocení).',\n  71 |       );"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-12-13T17:58:37.188Z",
+    "duration": 62.80799999999999,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
