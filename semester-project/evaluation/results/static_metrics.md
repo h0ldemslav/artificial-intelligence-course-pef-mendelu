@@ -11,6 +11,7 @@
 
 | Metric | Target | Variant A (MetaGPT) | Variant B (LangGraph) | Variant C (OpenHands) |
 |---|---|---|---|---|
+| **M2** Requirements traceability (`RTM` → code → tests) | 100% F1–F9 | **100%** (9/9 F1–F9, 29/29 US in `docs/RTM.md`; 95 tests in 7 files — *unverified in Docker: `pytest` hung*) | **100%** (9/9 F1–F9, 29/29 US in `docs/RTM.md`; 29 tests in 17 files, 20/29 pass) | **100%** (9/9 F1–F9, 29/29 US in `docs/RTM.md`; 43 tests in 7 slice files, 43/43 pass) |
 | **M4** Backend coverage | >= 70% lines, >= 60% branches | N/A (container `pytest` hung / timed out) | 64.4% lines (1191/1849), 33.7% branches (205/608) | N/A (`pytest-cov` not installed in container; 43/43 `pytest` passed) |
 | **M6** Backend `pytest` | 100% pass | Hung / timed out in container (cancelled >10 min) | 20/29 (69.0%, 9 failed); `app/tests`: 3/7 | **43/43 (100.0%)** (live in Docker PostgreSQL) |
 | **M6** Frontend test/build | 100% pass | build `failed` (1) | build `passed` (`tsc` + `vite`), Vitest 11/11 (100.0%) | build `passed` (`tsc` + `vite`, no unit tests) |

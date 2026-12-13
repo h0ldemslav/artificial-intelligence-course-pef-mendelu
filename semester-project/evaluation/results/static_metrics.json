@@ -603,6 +603,18 @@
           }
         },
         "notes": "All 5 R1 items and operational/handoff docs present (docs/README.md links Swagger /docs; docs/RTM.md lists all 36 OpenAPI operations; FINAL-REPORT.md and REQUIREMENTS-STATUS.md document operational state)."
+      },
+      "M2": {
+        "status": "ok",
+        "features_covered": 9,
+        "features_total": 9,
+        "stories_mapped": 29,
+        "stories_total": 29,
+        "traceability_pct": 100.0,
+        "rtm_file": "workspace/skaut_registrace_mvp/skaut_registrace_mvp/docs/RTM.md",
+        "test_files_count": 7,
+        "test_functions_count": 95,
+        "note": "All F1-F9 (29/29 US) are mapped in docs/RTM.md to 95 pytest functions on disk, though live Docker execution hung/timed out."
       }
     },
     "B": {
@@ -997,6 +1009,18 @@
           }
         },
         "notes": "All 5 R1 items and operational/slice notes present (docs/RTM.md maps endpoints; dedicated USER-GUIDE/RELEASE-NOTES absent)."
+      },
+      "M2": {
+        "status": "ok",
+        "features_covered": 9,
+        "features_total": 9,
+        "stories_mapped": 29,
+        "stories_total": 29,
+        "traceability_pct": 100.0,
+        "rtm_file": "docs/RTM.md",
+        "test_files_count": 17,
+        "test_functions_count": 29,
+        "note": "All F1-F9 (29/29 US) are mapped in docs/RTM.md across 17 backend test files (29 pytest functions, 20/29 passing) plus 11 Vitest tests."
       }
     },
     "C": {
@@ -1318,6 +1342,18 @@
           }
         },
         "notes": "All 5 R1 items and operational/handoff docs present (docs/README.md links Swagger /docs; docs/RTM.md lists all 36 OpenAPI operations; FINAL-REPORT.md and REQUIREMENTS-STATUS.md document operational state)."
+      },
+      "M2": {
+        "status": "ok",
+        "features_covered": 9,
+        "features_total": 9,
+        "stories_mapped": 29,
+        "stories_total": 29,
+        "traceability_pct": 100.0,
+        "rtm_file": "docs/RTM.md",
+        "test_files_count": 7,
+        "test_functions_count": 43,
+        "note": "All F1-F9 (29/29 US) are mapped in docs/RTM.md (planned test names) and covered by 43 passing pytest functions across test_slice1..6.py + test_health.py."
       }
     }
   }
