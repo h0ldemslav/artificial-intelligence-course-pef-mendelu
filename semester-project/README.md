@@ -261,7 +261,7 @@ Před pilotním nasazením na skutečnou akci je nutné odstranit tento prioriti
 
 ## 9. Odevzdané výstupy a odkazy
 
-Veškeré výstupy projektu, zdrojové kódy zmrazených variant, skripty pro sběr metrik, deníky zásahů i surové artefakty závěrečného měření jsou uloženy v následujících repozitářích a složkách:
+Veškeré výstupy projektu, zdrojové kódy zmrazených variant, skripty pro sběr metrik, deníky zásahů i surové artefakty závěrečného měření jsou uloženy v následujících repozitářích a složkách, vyjma videa na owncloud.cesnet.cz:
 
 | Výstup | Repozitář / cesta | Zmrazený commit / obsah |
 |---|---|---|
@@ -275,3 +275,4 @@ Veškeré výstupy projektu, zdrojové kódy zmrazených variant, skripty pro sb
 | **Deníky zásahů a běhů** | `semester-project/evaluation/logs/` a `evaluation/runs/` | CSV deníky (`metagpt-`, `langgraph-`, `openhands-intervention-log.csv`) a JSON telemetrie |
 | **Souhrnné výsledky evaluace** | `semester-project/evaluation/results/` (`static_metrics.md`, `static_metrics.json`, `runtime_metrics.md`) | Hlavní tabulky naměřených dat ze dne 13. 12. 2026 |
 | **Detailní výsledky po variantách** | `evaluation/results/results-A/`, `results-B/`, `results-C/` | README, JSON výsledky, ZIP archivy logů a `langgraph_post_hoc_acceptance_diagnostic.md` |
+| **Demo Video** | [https://owncloud.cesnet.cz/index.php/s/8g4bflh4oTeNb2B](https://owncloud.cesnet.cz/index.php/s/8g4bflh4oTeNb2B) | Popis problému a zadání, výsledky projektu, srovnání přístupů a demo výsledné aplikace |
