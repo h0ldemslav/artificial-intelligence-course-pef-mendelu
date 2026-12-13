@@ -69,7 +69,7 @@ Následující tabulka shrnuje všechny živě naměřené statické (`static_me
 **Metodická poznámka k Variantě A a B:**
 
 - **Varianta A (MetaGPT)** obsahuje plnohodnotný vygenerovaný kód v zanořeném adresáři `workspace/skaut_registrace_mvp/skaut_registrace_mvp/` (4 412 NLOC, 95 backendových testů na disku) a její Docker stack naběhl bez chyby (`200 OK` na `/api/v1/health` i `:3000`). Přísný akceptační běh M1 však skončil na `0,0 %` kvůli odlišnému autentizačnímu kontraktu (session cookies místo Bearer tokenu, chybějící `user.isAdmin`), frontend `npm test` ve statické kontrole R1 selhal (`exit 1`) a backendový `pytest` v Docker kontejneru zamrzl (> 10 min).
-- U **Varianty B (LangGraph)** je přísně oddělen **oficiální zmrazený výsledek M1 (`0 / 167 = 0,0 %`, blokováno v `global-setup.ts`)** od **post-hoc diagnostiky (`120 / 167 = 71,9 %`)** provedené dodatečně po izolaci tří kaskádových kontraktových chyb (viz `langgraph_post_hoc_acceptance_diagnostic.md`). Do vyhodnocení hypotéz vstupuje oficiální přísný výsledek; post-hoc hodnota slouží pro hloubkovou analýzu příčin.
+- U **Varianty B (LangGraph)** je přísně oddělen **oficiální zmrazený výsledek M1 (`0 / 167 = 0,0 %`, blokováno v `global-setup.ts`)** od **post-hoc diagnostiky (`120 / 167 = 71,9 %`)** provedené dodatečně po izolaci tří kaskádových kontraktových chyb (viz [`langgraph_post_hoc_acceptance_diagnostic.md`](./evaluation/results/results-B/langgraph_post_hoc_acceptance_diagnostic.md)). Do vyhodnocení hypotéz vstupuje oficiální přísný výsledek; post-hoc hodnota slouží pro hloubkovou analýzu příčin.
 
 ### 3.1 Souhrnné statické a runtime metriky
 
@@ -208,7 +208,7 @@ Jedním z nejcennějších metodických zjištění projektu je **propast mezi �
 
 ### 6.6 Výhled k silnějším modelům
 
-Výsledek experimentu **neznamená obecné selhání multiagentní architektury**. Všichni tři agenti byli uměle omezeni na nejlehčí bezplatné modely (`flash-lite`) s přísnými kvótami, na nichž se u větších souborů projevovala výrazná degradace editací. Skutečnost, že vlastní hierarchický **LangGraph** dokázal i s `flash-lite` vybudovat čistý kód (`avg CCN 3,78`, 0 Python zranitelností, 11/11 Vitest) a za třemi izolovanými kontraktovými chybami pokrýt **71,9 %** akceptačních testů (z toho 94,1 % na programech F7), silně naznačuje, že při nasazení **frontier kódovacích modelů** (např. Claude Sonnet/Opus či Gemini Pro) bez free-tier throttlingu a s přidanou automatickou OpenAPI validací by hierarchický MAS dosahoval podstatně vyšších výsledků a dokázal lépe využít oddělení rolí architekta, vývojáře a QA.
+Výsledek experimentu **neznamená obecné selhání multiagentní architektury**. Všichni tři agenti byli uměle omezeni na nejlehčí bezplatné modely (`flash-lite`) s přísnými kvótami, na nichž se u větších souborů projevovala výrazná degradace editací. Skutečnost, že vlastní hierarchický **LangGraph** dokázal i s `flash-lite` vybudovat čistý kód (`avg CCN 3,78`, 0 Python zranitelností, 11/11 Vitest) a za třemi izolovanými kontraktovými chybami pokrýt **71,9 %** akceptačních testů (z toho 94,1 % na programech F7), silně naznačuje, že při nasazení **frontier kódovacích modelů** (např. Claude Sonnet/Opus či nové Gemini Carbon a Neon) bez free-tier throttlingu a s přidanou automatickou OpenAPI validací by hierarchický MAS dosahoval podstatně vyšších výsledků a dokázal lépe využít oddělení rolí architekta, vývojáře a QA.
 
 ---
 
@@ -222,7 +222,7 @@ V návrhu projektu (`project-proposal.md`, kap. 8) bylo definováno celkem 25 me
    Z důvodu vysoké integrační a provozní režie nastavování externích služeb a skenerů napříč třemi oddělenými zmrazenými repozitáři byly tyto metriky v závěrečné fázi nahrazeny **lokálně plně reprodukovatelnými automatizovanými metrikami**: udržovatelnost a složitost pokrylo `lizard` (`M8`), bezpečnost statická analýza `semgrep` + `pip-audit` + `npm audit` (`M9`), přístupnost a kvalitu UI `Lighthouse` (`M15`) a funkční/RBAC/výkonovou integritu `Playwright` (`M1`, `M3`, `M3b`, `M13`).
 
 ### Další metodická omezení
-- **Velikost vzorku (*n* = 1):** Každá varianta byla odjeta v jednom finálním běhu, takže výsledky mají charakter řízené případové studie a nelze z nich dělat statisticky signifikantní závěry.
+- **Velikost vzorku (*n* = 1):** Každá varianta byla odjeta v jednom finálním běhu, takže výsledky mají charakter řízené případové studie a nelze z nich dělat statisticky významné závěry.
 - **Neúplnost metadat u některých variant:** V `metagpt-intervention-log.csv` zůstaly prázdné příznaky `pocita_se_m20`/`pocita_se_m21` (hodnoty musely být odvozeny z `typ_udalosti`), u OpenHands je počet tokenů dolní mezí (`≥ 181,36M`, protože neúspěšná volání nevracela telemetrii) a zmrazený Docker image OpenHands neobsahoval `pytest-cov` (proto `M4 = N/A`).
 
 ---
@@ -233,6 +233,7 @@ V návrhu projektu (`project-proposal.md`, kap. 8) bylo definováno celkem 25 me
 Pro případné pokračování vývoje jednoznačně doporučujeme **Variantu C (`mvp-openhands`, commit `839fc64`)**. Jako jediná splňuje drtivou většinu funkčních požadavků (**92,2 % M1**, 100 % na F1, F2, F3, F9), bezchybně vynucuje matici oprávnění (**100 % M3** na `AT-F6.1-*` i `US-F8.4`), dosahuje výborné odezvy při 2 000 registracích (**p95 = 61 ms**), má nulové zranitelnosti v Pythonu i `semgrep` a startuje čistě přes `docker compose up --build`.
 
 ### 8.2 Konkrétní technický dluh k vyřešení před nasazením
+
 Před pilotním nasazením na skutečnou akci je nutné odstranit tento prioritizovaný technický dluh:
 
 1. **Souběžnost a konfigurace DB poolu (P0 — kritické):**
@@ -254,7 +255,7 @@ Před pilotním nasazením na skutečnou akci je nutné odstranit tento prioriti
 
 ### 8.3 Praktické doporučení pro neziskové organizace
 - **Single agent vs. vlastní MAS:** Pro neziskové organizace a malé týmy s omezeným rozpočtem je dnes jednoznačně nejpragmatičtější volbou **vyspělý single coding agent** (OpenHands, Claude Code, Codex apod.) v kombinaci s jasnou OpenAPI specifikací a automatizovanými kontraktovými testy. Vlastní MAS orchestrace (LangGraph) dává smysl až tehdy, když má tým kapacitu investovat do údržby orchestrátoru a zároveň provozuje placené frontier modely.
-- **Modelové a rozpočtové minimum:** Free-tier lehké modely (`flash-lite`) jsou pro vývoj komplexnějšího full-stack MVP nevhodné — ušetřené náklady za API se mnohonásobně vrátí jako promarněný čas vývojářů na rate-limit pauzách, regresích a ručním opravování. Realistickým minimem pro seriózní agentní vývoj je **placený API tier s frontier kódovacím modelem** (řádově stovky až nízké tisíce Kč za celé MVP), doplněný o automatickou kontraktovou validaci v každém commitu.
+- **Modelové a rozpočtové minimum:** Free-tier lehké modely (`flash-lite`) jsou pro vývoj komplexnějšího full-stack MVP nevhodné: ušetřené náklady za API se mnohonásobně vrátí jako promarněný čas vývojářů na rate-limit pauzách, regresích a ručním opravování. Realistickým minimem pro seriózní agentní vývoj je **placený API tier s frontier kódovacím modelem** (řádově stovky až nízké tisíce Kč za celé MVP), doplněný o automatickou kontraktovou validaci v každém commitu.
 
 ---
 
